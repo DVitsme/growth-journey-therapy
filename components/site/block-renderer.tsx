@@ -104,7 +104,19 @@ export function BlockRenderer({ blocks, heroImage }: { blocks: Block[]; heroImag
             const name = (b.heading ?? "").replace(b.subheading ?? "", "").trim();
             return (
               <section key={i} className="bg-paper py-10 md:py-14">
-                <div className="container-page grid items-center gap-10 md:grid-cols-2">
+                {/* items-START, but only for rows carrying an expandable bio (`split`).
+                    With items-center the row's two columns are vertically centred, so
+                    expanding the bio moved content the reader was looking at:
+                      phase 1 (text shorter than the 705px photo) - the row height does not
+                        change at all, the text just re-centres and its top edge rises by
+                        half the growth. Measured -100px on the heading and preview.
+                      phase 2 (text taller) - the row grows and the PHOTO drifts down.
+                        Measured +145px.
+                    No browser mechanism can compensate for phase 1, because the document
+                    height never changes. items-start takes everything above the expansion
+                    point to 0px. Scoped to `split` so every other image-text block on the
+                    site keeps its original centred look. */}
+                <div className={`container-page grid gap-10 md:grid-cols-2 ${split ? "items-start" : "items-center"}`}>
                   <div className={b.imageSide === "right" ? "md:order-2" : ""}>
                     {b.card ? (
                       <TeamPhoto image={b.image} {...b.card} />
