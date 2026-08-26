@@ -44,13 +44,21 @@ const DOTS = ' <span class="more-text-dots" aria-hidden="true">…</span>';
  *
  * Deliberate deviation from 1:1 Divi fidelity, called out because CLAUDE.md asks for it:
  * the original jQuery `slideToggle` ran 400ms both ways. Motion guidance is consistent that
- * 400ms is the ceiling for large movement and that exits should be shorter than entrances,
- * so this opens in 300ms and closes in 220ms. The rule is about layout and visual design,
- * not motion timing.
+ * 400ms is the ceiling for large movement and that exits should be shorter than entrances.
+ * The rule is about layout and visual design, not motion timing.
+ *
+ * TIMING SPLIT, and why the two halves differ so much. The box opens in 350ms; the text
+ * fades up over 500ms after a 120ms delay, finishing ~270ms after the box has settled.
+ * That lag is the "reveal" and it is deliberately carried by OPACITY rather than height:
+ * opacity is compositor-only and generates no layout shift, whereas every frame of a height
+ * change emits its own layout-shift entry. Those frames are only excluded from CLS while
+ * they fall inside the 500ms input-exclusion window after the click, so stretching the
+ * HEIGHT to get the same feel would start counting against the metric. Collapse stays
+ * brisk (220ms / 150ms): exits need less attention than the next task.
  */
 
 /** M3 emphasized-decelerate. Steep front end, so a long bio still feels immediate. */
-const OPEN_ROWS = "grid-rows-[1fr] duration-300 ease-[cubic-bezier(0.05,0.7,0.1,1)]";
+const OPEN_ROWS = "grid-rows-[1fr] duration-[350ms] ease-[cubic-bezier(0.05,0.7,0.1,1)]";
 /** M3 emphasized-accelerate, ~0.7x the open duration: exits need less attention. */
 const CLOSE_ROWS = "grid-rows-[0fr] duration-[220ms] ease-[cubic-bezier(0.3,0,0.8,0.15)]";
 
@@ -106,7 +114,9 @@ export function ExpandableBio({
               all three engines. */}
           <div
             className={`min-h-0 overflow-hidden transition-opacity motion-reduce:transition-none ${
-              open ? "opacity-100 delay-[80ms] duration-200 ease-out" : "opacity-0 duration-150 ease-out"
+              open
+              ? "opacity-100 delay-[120ms] duration-[500ms] ease-out"
+              : "opacity-0 duration-150 ease-out"
             }`}
           >
             {/* Padding lives on a third div so it is clipped rather than holding the track open. */}

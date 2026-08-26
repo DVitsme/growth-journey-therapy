@@ -102,8 +102,13 @@ export function BlockRenderer({ blocks, heroImage }: { blocks: Block[]; heroImag
           case "image-text": {
             const split = splitExpandableBio(b.body);
             const name = (b.heading ?? "").replace(b.subheading ?? "", "").trim();
+            // Card rows get extra breathing room from `md` up (tablet and desktop), so
+            // adjacent clinicians read as separate cards rather than one column of text.
+            // py-20 is 80px a side, so 160px between neighbouring cards, up from 112px.
+            // Scoped to `b.card` so other image-text sections keep their original rhythm.
+            // Mobile is unchanged: at one column the photo already separates them.
             return (
-              <section key={i} className="bg-paper py-10 md:py-14">
+              <section key={i} className={`bg-paper py-10 ${b.card ? "md:py-20" : "md:py-14"}`}>
                 {/* items-START, but only for rows carrying an expandable bio (`split`).
                     With items-center the row's two columns are vertically centred, so
                     expanding the bio moved content the reader was looking at:
