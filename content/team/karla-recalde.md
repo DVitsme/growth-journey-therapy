@@ -6,7 +6,7 @@ languages:
   - English
   - Spanish
 headshot: /images/team/cards/karla-recalde-v2.jpg
-objectPosition: 50% 0%
+objectPosition: 50% 60%
 teamMember: true
 order: 3
 links: {}
