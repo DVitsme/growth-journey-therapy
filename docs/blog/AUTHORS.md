@@ -51,7 +51,7 @@ slug: karla-recalde
 name: Karla Recalde
 title: Licensed Associate Professional Counselor   # credential → shown in byline & JSON-LD jobTitle
 languages: [en, es]
-headshot: /images/team/cards/karla-recalde.jpg      # reuse the cropped /team headshots
+headshot: /images/team/cards/karla-recalde-v2.jpg      # reuse the cropped /team headshots
 teamMember: true                                    # is this person on /team?
 links:
   psychologyToday: https://…
@@ -229,7 +229,7 @@ Keep the author a single shared entity across locales.
     "name": "Karla Recalde",
     "url": "https://growthjourneytherapy.com/team/karla-recalde",
     "jobTitle": "Licensed Associate Professional Counselor",
-    "image": "https://growthjourneytherapy.com/images/team/cards/karla-recalde.jpg",
+    "image": "https://growthjourneytherapy.com/images/team/cards/karla-recalde-v2.jpg",
     "knowsAbout": ["Anxiety", "Trauma", "EMDR", "Bilingual therapy"],
     "worksFor": { "@type": "MedicalBusiness", "name": "Growth Journey Therapy" },
     "sameAs": ["https://www.psychologytoday.com/us/therapists/…", "https://www.linkedin.com/in/…"]

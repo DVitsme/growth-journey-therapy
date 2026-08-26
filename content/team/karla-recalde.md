@@ -5,8 +5,8 @@ credentials: 'MS ODL, MS CMHC, LAPC'
 languages:
   - English
   - Spanish
-headshot: /images/team/cards/karla-recalde.jpg
-objectPosition: 50% 15%
+headshot: /images/team/cards/karla-recalde-v2.jpg
+objectPosition: 50% 0%
 teamMember: true
 order: 3
 links: {}
