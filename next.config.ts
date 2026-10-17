@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { LEGACY_REDIRECTS } from "./lib/legacy-redirects";
 import { SITE_PHASE } from "./lib/site";
+import { ONLINE_BOOKING } from "./lib/booking";
 
 const nextConfig: NextConfig = {
   images: {
@@ -17,11 +18,16 @@ const nextConfig: NextConfig = {
   // emit 410). redirects() run BEFORE rewrites(), so a legit legacy dated URL 301s before
   // the generic dated-spam rule can 410 it. Data: docs/seo/, generated lib/legacy-redirects.ts.
   async redirects() {
-    return LEGACY_REDIRECTS.map((r) => ({
-      source: r.source,
-      destination: r.destination,
-      statusCode: 301 as const, // literal 301 (permanent:true would emit 308)
-    }));
+    return [
+      ...LEGACY_REDIRECTS.map((r) => ({
+        source: r.source,
+        destination: r.destination,
+        statusCode: 301 as const, // literal 301 (permanent:true would emit 308)
+      })),
+      // Online booking soft-off (lib/booking.ts). Temporary (307) on purpose: browsers cache a
+      // 301 indefinitely, which would keep sending people to /contact after booking returns.
+      ...(ONLINE_BOOKING ? [] : [{ source: "/schedule-now", destination: "/contact", permanent: false }]),
+    ];
   },
 
   async rewrites() {

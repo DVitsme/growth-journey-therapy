@@ -138,7 +138,7 @@ export function ContactForm({ locale }: { locale: "en" | "es" }) {
 
   const { boxRef, tokenRef, formRef, mountWidget, onSubmit, resetWidget, waiting, needsCheck } =
     useTurnstile({ siteKey: TURNSTILE_SITE_KEY, action: "contact-form", language: locale });
-  const phone = usePhoneField(state, { required: false, message: t.fieldPhone });
+  const phone = usePhoneField(state, { required: true, message: t.fieldPhone });
 
   const fieldErrors = state.status === "error" ? state.fieldErrors : undefined;
 
@@ -292,13 +292,13 @@ export function ContactForm({ locale }: { locale: "en" | "es" }) {
 
         <div>
           <label className={`${BOX_BASE} ${phoneErr ? "border-terracotta" : "border-line"}`}>
-            <span className={LABEL}>
-              {t.phone} <span className="lowercase">({t.optional})</span>
-            </span>
+            {/* Required since 2026-10-17: see the phone note in lib/contact/schema.ts. */}
+            <span className={LABEL}>{t.phone} *</span>
             {/* NO maxLength, on purpose: it would cut an autofilled "+12677138831" short before
                 the mask could strip the country code. See use-phone-field.ts. */}
             <input
               {...phone.inputProps}
+              required
               aria-invalid={!!phoneErr}
               aria-describedby={phoneErr ? "err-phone" : "hint-phone"}
               className={INPUT}

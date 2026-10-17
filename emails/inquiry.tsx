@@ -27,7 +27,12 @@ const t = {
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 
-/** The contact form's auto-reply. Deliberately generic: it never echoes what the visitor wrote. */
+/**
+ * The contact form's auto-reply. Deliberately generic: it never echoes what the visitor wrote.
+ * The "Get Started" button only appears with a `getStartedUrl`, which the action passes only while
+ * online booking is on (lib/booking.ts). With booking off, its path would lead straight back to
+ * the contact form the visitor has just sent.
+ */
 export function InquiryConfirmation({
   name,
   locale,
@@ -35,7 +40,7 @@ export function InquiryConfirmation({
 }: {
   name: string;
   locale: Locale;
-  getStartedUrl: string;
+  getStartedUrl?: string;
 }) {
   const c = t[locale];
   return (
@@ -51,8 +56,12 @@ export function InquiryConfirmation({
     >
       <Title>{c.greeting(name)}</Title>
       <Paragraph>{c.body}</Paragraph>
-      <Paragraph style={{ margin: "0 0 14px" }}>{c.secure}</Paragraph>
-      <ButtonLink href={getStartedUrl}>{c.cta}</ButtonLink>
+      {getStartedUrl && (
+        <>
+          <Paragraph style={{ margin: "0 0 14px" }}>{c.secure}</Paragraph>
+          <ButtonLink href={getStartedUrl}>{c.cta}</ButtonLink>
+        </>
+      )}
     </EmailLayout>
   );
 }

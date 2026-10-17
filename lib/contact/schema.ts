@@ -31,9 +31,11 @@ export const inquirySchema = z.object({
   firstName: z.string().trim().min(1, "required").max(100),
   lastName: z.string().trim().min(1, "required").max(100),
   email: z.email("invalid").max(200),
-  // Optional, but a number that is given must be a callable US one (lib/forms/phone.ts).
-  // Sent to the practice formatted as (267) 713-8831.
-  phone: z.string().trim().max(40).refine((v) => !v || isValidPhone(v), "phone").transform(formatPhone),
+  // REQUIRED since 2026-10-17 (optional on the original site). The owner turned online booking
+  // off (lib/booking.ts), which makes this form the only way to request the free consultation,
+  // and that consultation is a phone call. A callable US number (lib/forms/phone.ts), sent to
+  // the practice formatted as (267) 713-8831.
+  phone: z.string().trim().min(1, "required").max(40).refine((v) => !v || isValidPhone(v), "phone").transform(formatPhone),
   // `.optional()` is load-bearing. The placeholder <option value="" disabled> is
   // selected by default, and per the HTML form-data algorithm a select contributes
   // an entry only for an option that is selected AND NOT disabled — so an untouched

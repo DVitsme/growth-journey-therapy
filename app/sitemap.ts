@@ -4,6 +4,7 @@ import { getAllPosts } from "@/lib/blog";
 import { getMethodSlugs } from "@/lib/method-content";
 import { GROUP_PAGE_SLUGS, getTopLevelSlugs } from "@/lib/pages";
 import { getAllPeople } from "@/lib/team";
+import { ONLINE_BOOKING } from "@/lib/booking";
 
 type Entry = MetadataRoute.Sitemap[number];
 type Freq = Entry["changeFrequency"];
@@ -37,7 +38,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/contact", 0.6, "yearly"],
     ["/contacto", 0.6, "yearly"],
     ["/careers", 0.5, "yearly"],
-    ["/schedule-now", 0.5, "yearly"],
+    // Only while it is a page: with booking off it redirects, and a sitemap lists final URLs.
+    ...(ONLINE_BOOKING ? [["/schedule-now", 0.5, "yearly"] as [string, number, Freq]] : []),
   ];
   for (const [path, priority, changeFrequency] of staticRoutes) {
     entries.push({ url: loc(path), changeFrequency, priority });

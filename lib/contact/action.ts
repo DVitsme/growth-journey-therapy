@@ -7,6 +7,7 @@ import { SubmissionNotification, submissionNotificationText } from "@/emails/not
 import { renderEmail } from "@/emails/render";
 import { SITE_HOST, SITE_URL } from "@/lib/site";
 import { toE164 } from "@/lib/forms/phone";
+import { ONLINE_BOOKING } from "@/lib/booking";
 import { isLikelySpam, checkTurnstile } from "@/lib/forms/gates";
 import { sendWithRetry } from "@/lib/forms/reliable-send";
 import { handleSendFailure } from "@/lib/forms/failsafe";
@@ -173,7 +174,11 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
   //    they contacted a therapist to anyone with inbox access. See the spec's privacy note.
   try {
     const html = await renderEmail(
-      InquiryConfirmation({ name: d.firstName, locale: d.locale, getStartedUrl: `${SITE_URL}/consultation` }),
+      InquiryConfirmation({
+        name: d.firstName,
+        locale: d.locale,
+        getStartedUrl: ONLINE_BOOKING ? `${SITE_URL}/consultation` : undefined,
+      }),
       "contact confirmation",
     );
     const { error } = await resend.emails.send({
