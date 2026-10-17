@@ -138,8 +138,10 @@ export function CareersForm() {
       )}
 
       <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="space-y-4">
-        <input type="hidden" name="startedAt" ref={startedRef} defaultValue="" />
-        <input type="hidden" name="cf-turnstile-response" ref={tokenRef} defaultValue="" />
+        {/* No defaultValue on these two: React re-applies it on every re-render, which wiped
+            the token after a validation error. See the note in contact-form.tsx. */}
+        <input type="hidden" name="startedAt" ref={startedRef} />
+        <input type="hidden" name="cf-turnstile-response" ref={tokenRef} />
         <div aria-hidden className="absolute -left-[9999px] top-0 h-0 w-0 overflow-hidden" tabIndex={-1}>
           <label>
             Website

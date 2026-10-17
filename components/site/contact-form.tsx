@@ -214,8 +214,12 @@ export function ContactForm({ locale }: { locale: "en" | "es" }) {
 
       <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="space-y-4">
         <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="startedAt" ref={startedRef} defaultValue="" />
-        <input type="hidden" name="cf-turnstile-response" ref={tokenRef} defaultValue="" />
+        {/* No defaultValue on these two, deliberately. On a hidden input the value IS the
+            value attribute, and React re-applies defaultValue on every re-render, so
+            `defaultValue=""` erased the token the moment the form re-rendered (e.g. after a
+            validation error). Both are written imperatively; React must not own them. */}
+        <input type="hidden" name="startedAt" ref={startedRef} />
+        <input type="hidden" name="cf-turnstile-response" ref={tokenRef} />
         {/* honeypot: hidden from humans, catches naive bots */}
         <div aria-hidden className="absolute -left-[9999px] top-0 h-0 w-0 overflow-hidden" tabIndex={-1}>
           <label>

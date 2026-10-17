@@ -2,6 +2,8 @@
 
 import { Resend } from "resend";
 import { careersSchema, EMPLOYMENT_LABELS } from "./schema";
+import { ApplicationConfirmation } from "@/emails/application";
+import { SITE } from "@/lib/site";
 import { isLikelySpam, checkTurnstile } from "@/lib/forms/gates";
 import { sendWithRetry } from "@/lib/forms/reliable-send";
 import { handleSendFailure } from "@/lib/forms/failsafe";
@@ -93,10 +95,11 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
     );
   }
   const resend = new Resend(apiKey);
+  const from = `Growth Journey Therapy <${fromAddress}>`;
 
   const idempotencyKey = `careers/${crypto.randomUUID()}`;
   const notification = {
-    from: `Growth Journey Therapy <${fromAddress}>`,
+    from,
     to,
     replyTo: d.email,
     subject: `New career application — ${d.name}`,
@@ -143,6 +146,28 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
         fallbackError: "send-failed",
       }),
     );
+  }
+
+  // 2) Confirmation to the applicant, matching the contact form's auto-reply. Best-effort:
+  //    the application is already with the practice, so a failure here must not fail it.
+  //    The resume address is the practice's public one, never CONTACT_TO_EMAIL, which can
+  //    be temporarily repointed (as it was for the 2026-10-16 form tests).
+  try {
+    const { error } = await resend.emails.send({
+      from,
+      to: d.email,
+      replyTo: to,
+      subject: "We received your application — Growth Journey Therapy",
+      react: ApplicationConfirmation({ name: d.name, resumeEmail: SITE.email }),
+      text:
+        `Hi ${d.name}, thank you for applying to Growth Journey Therapy. We received your application, ` +
+        `and someone from our team will be in touch. If you haven't already, please email your resume ` +
+        `and a brief introduction to ${SITE.email}.`,
+    });
+    // send() resolves with { error } rather than throwing, so the catch alone would hide this.
+    if (error) console.error("[careers] confirmation send failed (non-fatal):", error);
+  } catch (e) {
+    console.error("[careers] confirmation send threw (non-fatal):", e);
   }
 
   return { status: "ok" };

@@ -174,16 +174,31 @@ export function useTurnstile(opts: { siteKey?: string; action: string; language?
         return;
       }
       if (!siteKey || tokenRef.current?.value) return;
+      // Our field is empty but the widget may already hold a valid token. Adopt it and
+      // let THIS submit through: React builds the FormData after this handler returns.
+      // Routing it through the hold below instead made the click a silent no-op (see
+      // the requestSubmit note), which left the form dead after any validation error.
+      const existing = widgetId.current ? turnstileApi()?.getResponse(widgetId.current) : undefined;
+      if (existing) {
+        settleToken(existing);
+        return;
+      }
       e.preventDefault();
       setWaiting(true);
       void awaitToken().then(() => {
         setWaiting(false);
         setNeedsCheck(false);
-        passthrough.current = true;
-        formRef.current?.requestSubmit();
+        // A new task, never a microtask. requestSubmit() is ignored while the form is
+        // still firing its submit event (HTML spec: "firing submission events"), and
+        // microtasks run between that event's listeners, so a promise that settles at
+        // once lands inside the dispatch. Measured 2026-10-16: the click did nothing.
+        setTimeout(() => {
+          passthrough.current = true;
+          formRef.current?.requestSubmit();
+        }, 0);
       });
     },
-    [siteKey, awaitToken],
+    [siteKey, awaitToken, settleToken],
   );
 
   return { boxRef, tokenRef, formRef, mountWidget, onSubmit, resetWidget, waiting, needsCheck };

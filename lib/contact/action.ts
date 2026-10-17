@@ -164,7 +164,7 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
   //    Deliberately generic (no echo of their details) — the auto-reply itself reveals
   //    they contacted a therapist to anyone with inbox access. See the spec's privacy note.
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from,
       to: d.email,
       replyTo: to,
@@ -178,8 +178,10 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
           ? `Hola ${d.firstName}, recibimos tu mensaje y te contactaremos dentro de 1 a 2 días hábiles. Si estás en crisis, llama o envía un mensaje de texto al 988, o llama al 911.`
           : `Hi ${d.firstName}, we received your message and will reach out within 1–2 business days. If you are in crisis, call or text 988, or call 911.`,
     });
+    // send() resolves with { error } rather than throwing, so the catch alone would hide this.
+    if (error) console.error("[contact] confirmation send failed (non-fatal):", error);
   } catch (e) {
-    console.error("[contact] confirmation send failed (non-fatal):", e);
+    console.error("[contact] confirmation send threw (non-fatal):", e);
   }
 
   return { status: "ok" };

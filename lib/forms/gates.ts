@@ -26,8 +26,14 @@ export type TurnstileResult = "pass" | "fail" | "unconfigured";
 export async function checkTurnstile(formData: FormData): Promise<TurnstileResult> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return "unconfigured";
-  const token = formData.get("cf-turnstile-response");
-  if (typeof token !== "string" || !token) {
+  // Two fields carry this name: the form's own (written by useTurnstile) and the one
+  // Turnstile injects into its container. Take the first NON-EMPTY one: `get()` returns
+  // only the first, which is ours. Measured 2026-10-16: a re-render had cleared ours
+  // while Turnstile's copy still held a valid token, so `get()` saw nothing to verify.
+  const token = formData
+    .getAll("cf-turnstile-response")
+    .find((v): v is string => typeof v === "string" && v.length > 0);
+  if (!token) {
     // The highest-signal diagnostic we have. No token means the widget never
     // produced one (never mounted, or an unsolved challenge) — a broken-for-humans
     // signal, not an attacker. Measured 2026-08-21: ~23% of challenged real
