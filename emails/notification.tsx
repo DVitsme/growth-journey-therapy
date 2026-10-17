@@ -2,6 +2,9 @@ import { Fragment } from "react";
 import { Link, Section, Text } from "@react-email/components";
 import { EmailLayout, GREEN, INK, Label, MUTED, PAPER, RULE, SmallPrint, Title } from "./layout";
 
+/** Shown for an empty optional field, in words rather than a dash (see the house style in ./layout). */
+export const NOT_PROVIDED = "Not provided";
+
 export type NotificationField = { label: string; value: string; href?: string };
 
 export type SubmissionNotificationProps = {
@@ -37,7 +40,7 @@ function breakable(value: string) {
  * of one email can never disagree about what was submitted.
  */
 export function SubmissionNotification({ title, fields, messageLabel, message, note }: SubmissionNotificationProps) {
-  const lines = (message.trim() || "—").split(/\r?\n/);
+  const lines = (message.trim() || NOT_PROVIDED).split(/\r?\n/);
   return (
     <EmailLayout
       lang="en"
@@ -116,7 +119,7 @@ export function submissionNotificationText({ title, fields, messageLabel, messag
     ...fields.map((f) => `${f.label}: ${f.value}`),
     "",
     `${messageLabel}:`,
-    message.trim() || "—",
+    message.trim() || NOT_PROVIDED,
     "",
     note,
   ].join("\n");

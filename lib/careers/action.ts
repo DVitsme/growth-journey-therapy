@@ -3,7 +3,7 @@
 import { Resend } from "resend";
 import { careersSchema, EMPLOYMENT_LABELS } from "./schema";
 import { ApplicationConfirmation } from "@/emails/application";
-import { SubmissionNotification, submissionNotificationText } from "@/emails/notification";
+import { NOT_PROVIDED, SubmissionNotification, submissionNotificationText } from "@/emails/notification";
 import { renderEmail } from "@/emails/render";
 import { SITE, SITE_HOST } from "@/lib/site";
 import { toE164 } from "@/lib/forms/phone";
@@ -107,8 +107,8 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
     fields: [
       { label: "Name", value: d.name },
       { label: "Email", value: d.email, href: `mailto:${d.email}` },
-      { label: "Phone", value: d.phone || "—", href: tel ? `tel:${tel}` : undefined },
-      { label: "Address", value: d.address || "—" },
+      { label: "Phone", value: d.phone || NOT_PROVIDED, href: tel ? `tel:${tel}` : undefined },
+      { label: "Address", value: d.address || NOT_PROVIDED },
       { label: "Employment desired", value: EMPLOYMENT_LABELS[d.employment] },
     ],
     messageLabel: "Additional information",
@@ -122,7 +122,7 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
     from,
     to,
     replyTo: d.email,
-    subject: `New career application — ${d.name}`,
+    subject: `New career application from ${d.name}`,
     text: submissionNotificationText(content),
     ...(html ? { html } : {}),
   };
@@ -169,7 +169,7 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
       from,
       to: d.email,
       replyTo: to,
-      subject: "We received your application — Growth Journey Therapy",
+      subject: "We received your application",
       ...(html ? { html } : {}),
       text:
         `Hi ${d.name}, thank you for applying to Growth Journey Therapy. We received your application, ` +

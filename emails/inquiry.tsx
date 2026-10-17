@@ -4,20 +4,21 @@ type Locale = "en" | "es";
 
 const t = {
   en: {
-    preview: "We received your message — Growth Journey Therapy",
+    preview: "Thank you for reaching out to Growth Journey Therapy.",
     greeting: (n: string) => `Hi ${n},`,
-    body: "Thank you for reaching out to Growth Journey Therapy. We received your message and will get back to you within 1–2 business days at the email or phone number you provided.",
+    // No reply-time promise, deliberately (2026-10-17): "as soon as possible", never a number of days.
+    body: "Thank you for reaching out to Growth Journey Therapy. We received your message and will get back to you as soon as possible at the email or phone number you provided.",
     secure: "Whenever you're ready to begin, you can take the first step here:",
     cta: "Get Started",
     crisis:
-      "If you are in crisis or experiencing a mental-health emergency, call or text 988 (Suicide & Crisis Lifeline) or call 911 — please don't wait for our reply.",
+      "If you are in crisis or experiencing a mental-health emergency, call or text 988 (Suicide & Crisis Lifeline) or call 911. Please don't wait for our reply.",
     signoff: "Warmly,",
     team: "The Growth Journey Therapy team",
   },
   es: {
-    preview: "Recibimos tu mensaje — Growth Journey Therapy",
+    preview: "Gracias por comunicarte con Growth Journey Therapy.",
     greeting: (n: string) => `Hola ${n}:`,
-    body: "Gracias por comunicarte con Growth Journey Therapy. Recibimos tu mensaje y te contactaremos dentro de 1 a 2 días hábiles al correo o teléfono que nos proporcionaste.",
+    body: "Gracias por comunicarte con Growth Journey Therapy. Recibimos tu mensaje y te contactaremos lo antes posible al correo o teléfono que nos proporcionaste.",
     secure: "Cuando estés listo/a para comenzar, puedes dar el primer paso aquí:",
     cta: "Comenzar",
     crisis:

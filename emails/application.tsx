@@ -10,7 +10,7 @@ export function ApplicationConfirmation({ name, resumeEmail }: { name: string; r
   return (
     <EmailLayout
       lang="en"
-      preview="We received your application — Growth Journey Therapy"
+      preview="Thank you for applying to Growth Journey Therapy."
       footer={<SignOff signoff="Warmly," team="The Growth Journey Therapy team" />}
     >
       <Title>Hi {name},</Title>

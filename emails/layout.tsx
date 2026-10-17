@@ -8,6 +8,9 @@ import type { CSSProperties, ReactNode } from "react";
  *
  * Inline styles and literal hex throughout: mail clients strip <style> blocks and ignore CSS
  * variables. The colours are the site's brand tokens (app/globals.css).
+ *
+ * House style for all email copy, subjects and previews included (agency request, 2026-10-17):
+ * no em or en dashes, and no reply-time promises.
  */
 export const GREEN = "#2f7863";
 export const INK = "#2c2a26";

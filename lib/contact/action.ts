@@ -3,7 +3,7 @@
 import { Resend } from "resend";
 import { inquirySchema } from "./schema";
 import { InquiryConfirmation } from "@/emails/inquiry";
-import { SubmissionNotification, submissionNotificationText } from "@/emails/notification";
+import { NOT_PROVIDED, SubmissionNotification, submissionNotificationText } from "@/emails/notification";
 import { renderEmail } from "@/emails/render";
 import { SITE_HOST, SITE_URL } from "@/lib/site";
 import { toE164 } from "@/lib/forms/phone";
@@ -119,8 +119,8 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
     fields: [
       { label: "Name", value: name },
       { label: "Email", value: d.email, href: `mailto:${d.email}` },
-      { label: "Phone", value: d.phone || "—", href: tel ? `tel:${tel}` : undefined },
-      { label: "Interested in", value: d.interest || "—" },
+      { label: "Phone", value: d.phone || NOT_PROVIDED, href: tel ? `tel:${tel}` : undefined },
+      { label: "Interested in", value: d.interest || NOT_PROVIDED },
       { label: "Language", value: d.locale === "es" ? "Español" : "English" },
     ],
     messageLabel: "Message",
@@ -132,7 +132,7 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
     from,
     to,
     replyTo: d.email,
-    subject: `New website inquiry — ${name}`,
+    subject: `New website inquiry from ${name}`,
     text: submissionNotificationText(content),
     ...(html ? { html } : {}),
   };
@@ -185,15 +185,13 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
       from,
       to: d.email,
       replyTo: to,
-      subject:
-        d.locale === "es"
-          ? "Recibimos tu mensaje — Growth Journey Therapy"
-          : "We received your message — Growth Journey Therapy",
+      // The From name already says Growth Journey Therapy, so the subject doesn't repeat it.
+      subject: d.locale === "es" ? "Recibimos tu mensaje" : "We received your message",
       ...(html ? { html } : {}),
       text:
         d.locale === "es"
-          ? `Hola ${d.firstName}, recibimos tu mensaje y te contactaremos dentro de 1 a 2 días hábiles. Si estás en crisis, llama o envía un mensaje de texto al 988, o llama al 911.`
-          : `Hi ${d.firstName}, we received your message and will reach out within 1–2 business days. If you are in crisis, call or text 988, or call 911.`,
+          ? `Hola ${d.firstName}, recibimos tu mensaje y te contactaremos lo antes posible. Si estás en crisis, llama o envía un mensaje de texto al 988, o llama al 911.`
+          : `Hi ${d.firstName}, we received your message and will get back to you as soon as possible. If you are in crisis, call or text 988, or call 911.`,
     });
     // send() resolves with { error } rather than throwing, so the catch alone would hide this.
     if (error) console.error("[contact] confirmation send failed (non-fatal):", error);
