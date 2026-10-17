@@ -40,6 +40,12 @@ export function isValidPhone(raw: string | undefined | null): boolean {
   return !N11.has(npa) && !N11.has(nxx);
 }
 
+/** E.164 (+12677138831) for a tel: link, which dials correctly from any phone. Null unless valid. */
+export function toE164(raw: string | undefined | null): string | null {
+  const d = normalizePhone(raw);
+  return isValidPhone(d) ? `+1${d}` : null;
+}
+
 /** (267) 713-8831, as the practice reads it in the notification. Anything else comes back as given. */
 export function formatPhone(raw: string | undefined | null): string {
   const d = normalizePhone(raw);

@@ -3,7 +3,10 @@
 import { Resend } from "resend";
 import { careersSchema, EMPLOYMENT_LABELS } from "./schema";
 import { ApplicationConfirmation } from "@/emails/application";
-import { SITE } from "@/lib/site";
+import { SubmissionNotification, submissionNotificationText } from "@/emails/notification";
+import { renderEmail } from "@/emails/render";
+import { SITE, SITE_HOST } from "@/lib/site";
+import { toE164 } from "@/lib/forms/phone";
 import { isLikelySpam, checkTurnstile } from "@/lib/forms/gates";
 import { sendWithRetry } from "@/lib/forms/reliable-send";
 import { handleSendFailure } from "@/lib/forms/failsafe";
@@ -98,25 +101,30 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
   const from = `Growth Journey Therapy <${fromAddress}>`;
 
   const idempotencyKey = `careers/${crypto.randomUUID()}`;
+  const tel = toE164(d.phone);
+  const content = {
+    title: "New career application",
+    fields: [
+      { label: "Name", value: d.name },
+      { label: "Email", value: d.email, href: `mailto:${d.email}` },
+      { label: "Phone", value: d.phone || "—", href: tel ? `tel:${tel}` : undefined },
+      { label: "Address", value: d.address || "—" },
+      { label: "Employment desired", value: EMPLOYMENT_LABELS[d.employment] },
+    ],
+    messageLabel: "Additional information",
+    message: d.message,
+    note:
+      `Sent from the careers form on ${SITE_HOST}. The applicant was asked to email their resume ` +
+      `and introduction separately. Replying to this email goes straight to ${d.name}.`,
+  };
+  const html = await renderEmail(SubmissionNotification(content), "careers notification");
   const notification = {
     from,
     to,
     replyTo: d.email,
     subject: `New career application — ${d.name}`,
-    text: [
-      "New career application from the website:",
-      "",
-      `Name: ${d.name}`,
-      `Email: ${d.email}`,
-      `Phone: ${d.phone || "—"}`,
-      `Address: ${d.address || "—"}`,
-      `Employment desired: ${EMPLOYMENT_LABELS[d.employment]}`,
-      "",
-      "Additional information:",
-      d.message || "—",
-      "",
-      "(The applicant was asked to email their resume and introduction separately.)",
-    ].join("\n"),
+    text: submissionNotificationText(content),
+    ...(html ? { html } : {}),
   };
 
   try {
@@ -153,12 +161,16 @@ export async function submitApplication(_prev: CareersState, formData: FormData)
   //    The resume address is the practice's public one, never CONTACT_TO_EMAIL, which can
   //    be temporarily repointed (as it was for the 2026-10-16 form tests).
   try {
+    const html = await renderEmail(
+      ApplicationConfirmation({ name: d.name, resumeEmail: SITE.email }),
+      "careers confirmation",
+    );
     const { error } = await resend.emails.send({
       from,
       to: d.email,
       replyTo: to,
       subject: "We received your application — Growth Journey Therapy",
-      react: ApplicationConfirmation({ name: d.name, resumeEmail: SITE.email }),
+      ...(html ? { html } : {}),
       text:
         `Hi ${d.name}, thank you for applying to Growth Journey Therapy. We received your application, ` +
         `and someone from our team will be in touch. If you haven't already, please email your resume ` +

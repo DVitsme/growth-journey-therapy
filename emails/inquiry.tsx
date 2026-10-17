@@ -1,4 +1,4 @@
-import { Body, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { ButtonLink, EmailLayout, Paragraph, SignOff, SmallPrint, Title } from "./layout";
 
 type Locale = "en" | "es";
 
@@ -27,10 +27,7 @@ const t = {
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 
-const GREEN = "#2f7863";
-const INK = "#2c2a26";
-const PAPER = "#f4f1ea";
-
+/** The contact form's auto-reply. Deliberately generic: it never echoes what the visitor wrote. */
 export function InquiryConfirmation({
   name,
   locale,
@@ -42,49 +39,20 @@ export function InquiryConfirmation({
 }) {
   const c = t[locale];
   return (
-    <Html lang={locale}>
-      <Head />
-      <Preview>{c.preview}</Preview>
-      <Body style={{ backgroundColor: PAPER, margin: 0, padding: "24px 0", fontFamily: "Arial, Helvetica, sans-serif" }}>
-        <Container style={{ maxWidth: 520, margin: "0 auto", backgroundColor: "#ffffff", borderRadius: 12, overflow: "hidden" }}>
-          <Section style={{ backgroundColor: GREEN, padding: "22px 32px" }}>
-            <Text style={{ margin: 0, color: "#ffffff", fontSize: 18, fontWeight: 700, letterSpacing: "0.2px" }}>
-              Growth Journey Therapy
-            </Text>
-          </Section>
-          <Section style={{ padding: "28px 32px 8px" }}>
-            <Heading as="h1" style={{ margin: "0 0 14px", fontSize: 22, color: INK, fontWeight: 700 }}>
-              {c.greeting(name)}
-            </Heading>
-            <Text style={{ margin: "0 0 16px", fontSize: 16, lineHeight: 1.6, color: INK }}>{c.body}</Text>
-            <Text style={{ margin: "0 0 14px", fontSize: 16, lineHeight: 1.6, color: INK }}>{c.secure}</Text>
-            <Link
-              href={getStartedUrl}
-              style={{
-                display: "inline-block",
-                backgroundColor: GREEN,
-                color: "#ffffff",
-                fontSize: 15,
-                fontWeight: 600,
-                textDecoration: "none",
-                padding: "11px 24px",
-                borderRadius: 9999,
-              }}
-            >
-              {c.cta}
-            </Link>
-          </Section>
-          <Section style={{ padding: "18px 32px 26px" }}>
-            <Hr style={{ borderColor: "#e7e2d6", margin: "6px 0 16px" }} />
-            <Text style={{ margin: "0 0 18px", fontSize: 13, lineHeight: 1.6, color: "#6b6862" }}>{c.crisis}</Text>
-            <Text style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: INK }}>
-              {c.signoff}
-              <br />
-              {c.team}
-            </Text>
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+    <EmailLayout
+      lang={locale}
+      preview={c.preview}
+      footer={
+        <>
+          <SmallPrint>{c.crisis}</SmallPrint>
+          <SignOff signoff={c.signoff} team={c.team} />
+        </>
+      }
+    >
+      <Title>{c.greeting(name)}</Title>
+      <Paragraph>{c.body}</Paragraph>
+      <Paragraph style={{ margin: "0 0 14px" }}>{c.secure}</Paragraph>
+      <ButtonLink href={getStartedUrl}>{c.cta}</ButtonLink>
+    </EmailLayout>
   );
 }

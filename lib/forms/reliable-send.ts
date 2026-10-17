@@ -4,7 +4,9 @@ import type { Resend } from "resend";
  * Retrying Resend send with idempotency keys.
  *
  * Facts this leans on (verified against the installed resend@6 SDK):
- * - `resend.emails.send()` NEVER throws for our text-only payloads — every
+ * - `resend.emails.send()` NEVER throws for our payloads, which carry only
+ *   pre-rendered strings (text + html, see emails/render.ts; a `react` field
+ *   would be rendered inside send(), where a template error rejects) — every
  *   outcome resolves to `{ data, error, headers }`. Network failures / aborts
  *   come back as `error.statusCode === null` ("application_error").
  * - The second argument accepts `idempotencyKey` (sent as the Idempotency-Key

@@ -15,6 +15,8 @@ function normalize(raw: string | undefined): string {
 }
 
 export const SITE_URL = normalize(process.env.NEXT_PUBLIC_SITE_URL);
+/** "growthjourneytherapy.com". A string strip, not `new URL()`: the form actions use it, and must not throw. */
+export const SITE_HOST = SITE_URL.replace(/^https?:\/\//i, "");
 
 /**
  * Launch phase (inlined at build, like SITE_URL). Drives robots.txt + the cleanup-mode

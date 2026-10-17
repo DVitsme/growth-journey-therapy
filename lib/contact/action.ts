@@ -3,7 +3,10 @@
 import { Resend } from "resend";
 import { inquirySchema } from "./schema";
 import { InquiryConfirmation } from "@/emails/inquiry";
-import { SITE_URL } from "@/lib/site";
+import { SubmissionNotification, submissionNotificationText } from "@/emails/notification";
+import { renderEmail } from "@/emails/render";
+import { SITE_HOST, SITE_URL } from "@/lib/site";
+import { toE164 } from "@/lib/forms/phone";
 import { isLikelySpam, checkTurnstile } from "@/lib/forms/gates";
 import { sendWithRetry } from "@/lib/forms/reliable-send";
 import { handleSendFailure } from "@/lib/forms/failsafe";
@@ -109,23 +112,28 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
   //    to the R2 failsafe + alerted, and background retries re-deliver.
   //    (The visitor's message goes ONLY here — never echoed into the auto-reply.)
   const idempotencyKey = `contact/${crypto.randomUUID()}`;
+  const tel = toE164(d.phone);
+  const content = {
+    title: "New website inquiry",
+    fields: [
+      { label: "Name", value: name },
+      { label: "Email", value: d.email, href: `mailto:${d.email}` },
+      { label: "Phone", value: d.phone || "—", href: tel ? `tel:${tel}` : undefined },
+      { label: "Interested in", value: d.interest || "—" },
+      { label: "Language", value: d.locale === "es" ? "Español" : "English" },
+    ],
+    messageLabel: "Message",
+    message: d.message,
+    note: `Sent from the contact form on ${SITE_HOST}. Replying to this email goes straight to ${name}.`,
+  };
+  const html = await renderEmail(SubmissionNotification(content), "contact notification");
   const notification = {
     from,
     to,
     replyTo: d.email,
     subject: `New website inquiry — ${name}`,
-    text: [
-      "New inquiry from the website:",
-      "",
-      `Name: ${name}`,
-      `Email: ${d.email}`,
-      `Phone: ${d.phone || "—"}`,
-      `Interested in: ${d.interest || "—"}`,
-      `Language: ${d.locale === "es" ? "Español" : "English"}`,
-      "",
-      "Message:",
-      d.message,
-    ].join("\n"),
+    text: submissionNotificationText(content),
+    ...(html ? { html } : {}),
   };
 
   try {
@@ -164,6 +172,10 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
   //    Deliberately generic (no echo of their details) — the auto-reply itself reveals
   //    they contacted a therapist to anyone with inbox access. See the spec's privacy note.
   try {
+    const html = await renderEmail(
+      InquiryConfirmation({ name: d.firstName, locale: d.locale, getStartedUrl: `${SITE_URL}/consultation` }),
+      "contact confirmation",
+    );
     const { error } = await resend.emails.send({
       from,
       to: d.email,
@@ -172,7 +184,7 @@ export async function submitInquiry(_prev: ContactState, formData: FormData): Pr
         d.locale === "es"
           ? "Recibimos tu mensaje — Growth Journey Therapy"
           : "We received your message — Growth Journey Therapy",
-      react: InquiryConfirmation({ name: d.firstName, locale: d.locale, getStartedUrl: `${SITE_URL}/consultation` }),
+      ...(html ? { html } : {}),
       text:
         d.locale === "es"
           ? `Hola ${d.firstName}, recibimos tu mensaje y te contactaremos dentro de 1 a 2 días hábiles. Si estás en crisis, llama o envía un mensaje de texto al 988, o llama al 911.`
