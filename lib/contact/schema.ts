@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatPhone, isValidPhone } from "@/lib/forms/phone";
 
 /**
  * Field set mirrors the original Divi contact form 1:1: First/Last/Email, optional Phone,
@@ -30,7 +31,9 @@ export const inquirySchema = z.object({
   firstName: z.string().trim().min(1, "required").max(100),
   lastName: z.string().trim().min(1, "required").max(100),
   email: z.email("invalid").max(200),
-  phone: z.string().trim().max(40),
+  // Optional, but a number that is given must be a callable US one (lib/forms/phone.ts).
+  // Sent to the practice formatted as (267) 713-8831.
+  phone: z.string().trim().max(40).refine((v) => !v || isValidPhone(v), "phone").transform(formatPhone),
   // `.optional()` is load-bearing. The placeholder <option value="" disabled> is
   // selected by default, and per the HTML form-data algorithm a select contributes
   // an entry only for an option that is selected AND NOT disabled — so an untouched

@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { submitApplication, type CareersState } from "@/lib/careers/action";
 import { useTurnstile, TURNSTILE_SRC } from "./use-turnstile";
+import { usePhoneField } from "./use-phone-field";
 import { EMPLOYMENT, EMPLOYMENT_LABELS } from "@/lib/careers/schema";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -36,9 +37,14 @@ const FIELD_LABELS: Record<string, string> = {
 };
 const FIELD_ORDER = ["name", "email", "phone", "address", "employment", "message"] as const;
 
+// Persistent, not a placeholder: it warns that the field reformats as you type.
+const PHONE_HINT = "10 digit US number. Formats as you type.";
+const PHONE_INVALID = "Enter a 10 digit phone number so we can call you back.";
+
 function humanFieldError(field: string, raw?: string): string | null {
   if (!raw) return null;
   if (field === "employment") return "Please choose an option.";
+  if (raw === "phone") return PHONE_INVALID;
   if (raw === "invalid") return "Please enter a valid email address.";
   if (raw === "required") return `${FIELD_LABELS[field] ?? "This field"} is required.`;
   return `Please check ${FIELD_LABELS[field] ?? "this field"}.`;
@@ -46,10 +52,12 @@ function humanFieldError(field: string, raw?: string): string | null {
 const LABEL = "block text-xs font-semibold uppercase tracking-wide text-ink-soft";
 const INPUT = "mt-0.5 w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-soft/50";
 
-function FieldError({ id, message }: { id: string; message: string | null }) {
+/** `alert` announces the message the moment it appears, which an error raised on blur needs:
+ *  focus has already moved on, so nothing else would read it out. */
+function FieldError({ id, message, alert }: { id: string; message: string | null; alert?: boolean }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1 text-sm font-medium text-terracotta">
+    <p id={id} role={alert ? "alert" : undefined} className="mt-1 text-sm font-medium text-terracotta">
       {message}
     </p>
   );
@@ -66,6 +74,7 @@ export function CareersForm() {
 
   const { boxRef, tokenRef, formRef, mountWidget, onSubmit, resetWidget, waiting, needsCheck } =
     useTurnstile({ siteKey: TURNSTILE_SITE_KEY, action: "careers-form" });
+  const phone = usePhoneField(state, { required: true, message: PHONE_INVALID });
 
   // Reset the single-use token after any post-verification error ("invalid"
   // excluded — validation precedes verification, so the token is unspent).
@@ -116,6 +125,7 @@ export function CareersForm() {
   const err = (k: string) => humanFieldError(k, fieldErrors?.[k]?.[0]);
   const boxFor = (k: string) => `${BOX_BASE} ${err(k) ? "border-terracotta" : "border-line"}`;
   const describedBy = (k: string) => (err(k) ? `err-${k}` : undefined);
+  const phoneErr = phone.error(err("phone"));
 
   const errMsg =
     state.status === "error"
@@ -186,20 +196,24 @@ export function CareersForm() {
         </div>
 
         <div>
-          <label className={boxFor("phone")}>
+          <label className={`${BOX_BASE} ${phoneErr ? "border-terracotta" : "border-line"}`}>
             <span className={LABEL}>Phone Number *</span>
+            {/* NO maxLength, on purpose. See the note in contact-form.tsx. */}
             <input
-              name="phone"
-              type="tel"
+              {...phone.inputProps}
               required
-              maxLength={40}
-              autoComplete="tel"
-              aria-invalid={!!err("phone")}
-              aria-describedby={describedBy("phone")}
+              aria-invalid={!!phoneErr}
+              aria-describedby={phoneErr ? "err-phone" : "hint-phone"}
               className={INPUT}
             />
           </label>
-          <FieldError id="err-phone" message={err("phone")} />
+          {phoneErr ? (
+            <FieldError id="err-phone" message={phoneErr} alert />
+          ) : (
+            <p id="hint-phone" className="mt-1 text-sm text-ink-soft">
+              {PHONE_HINT}
+            </p>
+          )}
         </div>
 
         <div>

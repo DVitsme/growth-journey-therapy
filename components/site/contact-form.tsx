@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { submitInquiry, type ContactState } from "@/lib/contact/action";
 import { useTurnstile, TURNSTILE_SRC } from "./use-turnstile";
+import { usePhoneField } from "./use-phone-field";
 import { INTERESTS } from "@/lib/contact/schema";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -21,6 +22,9 @@ const copy = {
     lastName: "Last Name",
     email: "Email Address",
     phone: "Phone",
+    // Persistent, not a placeholder: it warns that the field reformats as you type, which is
+    // the surprising part for someone copying a number off another screen.
+    phoneHint: "10 digit US number. Formats as you type.",
     interest: "Are You Interested in...",
     message: "Message",
     messageHint: "General questions and scheduling only — please don't include medical or mental-health details here.",
@@ -39,6 +43,7 @@ const copy = {
     optional: "optional",
     fieldRequired: "{field} is required.",
     fieldEmail: "Please enter a valid email address.",
+    fieldPhone: "Enter a 10 digit phone number so we can call you back.",
     fieldChoose: "Please choose an option.",
     fieldConsent: "Please tick this box so we know we can contact you.",
     fieldGeneric: "Please check this field.",
@@ -53,6 +58,7 @@ const copy = {
     lastName: "Apellido",
     email: "Correo electrónico",
     phone: "Teléfono",
+    phoneHint: "Número de EE. UU. de 10 dígitos. Se formatea mientras escribes.",
     interest: "¿Qué te interesa?",
     message: "Mensaje",
     messageHint: "Solo preguntas generales y citas — por favor no incluyas detalles médicos ni de salud mental aquí.",
@@ -71,6 +77,7 @@ const copy = {
     optional: "opcional",
     fieldRequired: "El campo {field} es obligatorio.",
     fieldEmail: "Introduce un correo electrónico válido.",
+    fieldPhone: "Introduce un número de teléfono de 10 dígitos para que podamos llamarte.",
     fieldChoose: "Elige una opción.",
     fieldConsent: "Marca esta casilla para que sepamos que podemos contactarte.",
     fieldGeneric: "Revisa este campo.",
@@ -96,6 +103,7 @@ function humanFieldError(
   if (!raw) return null;
   if (field === "consent") return t.fieldConsent;
   if (field === "interest") return t.fieldChoose;
+  if (raw === "phone") return t.fieldPhone;
   if (raw === "invalid") return t.fieldEmail;
   if (raw === "required") {
     const label = (t as unknown as Record<string, string>)[field];
@@ -104,10 +112,12 @@ function humanFieldError(
   return t.fieldGeneric;
 }
 
-function FieldError({ id, message }: { id: string; message: string | null }) {
+/** `alert` announces the message the moment it appears, which an error raised on blur needs:
+ *  focus has already moved on, so nothing else would read it out. */
+function FieldError({ id, message, alert }: { id: string; message: string | null; alert?: boolean }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1 text-sm font-medium text-terracotta">
+    <p id={id} role={alert ? "alert" : undefined} className="mt-1 text-sm font-medium text-terracotta">
       {message}
     </p>
   );
@@ -128,6 +138,7 @@ export function ContactForm({ locale }: { locale: "en" | "es" }) {
 
   const { boxRef, tokenRef, formRef, mountWidget, onSubmit, resetWidget, waiting, needsCheck } =
     useTurnstile({ siteKey: TURNSTILE_SITE_KEY, action: "contact-form", language: locale });
+  const phone = usePhoneField(state, { required: false, message: t.fieldPhone });
 
   const fieldErrors = state.status === "error" ? state.fieldErrors : undefined;
 
@@ -179,6 +190,7 @@ export function ContactForm({ locale }: { locale: "en" | "es" }) {
   const err = (k: string) => humanFieldError(k, fieldErrors?.[k]?.[0], t);
   const boxFor = (k: string) => `${BOX_BASE} ${err(k) ? "border-terracotta" : "border-line"}`;
   const describedBy = (k: string) => (err(k) ? `err-${k}` : undefined);
+  const phoneErr = phone.error(err("phone"));
 
   const errMsg =
     state.status === "error"
@@ -279,21 +291,27 @@ export function ContactForm({ locale }: { locale: "en" | "es" }) {
         </div>
 
         <div>
-          <label className={boxFor("phone")}>
+          <label className={`${BOX_BASE} ${phoneErr ? "border-terracotta" : "border-line"}`}>
             <span className={LABEL}>
               {t.phone} <span className="lowercase">({t.optional})</span>
             </span>
+            {/* NO maxLength, on purpose: it would cut an autofilled "+12677138831" short before
+                the mask could strip the country code. See use-phone-field.ts. */}
             <input
-              name="phone"
-              type="tel"
-              maxLength={40}
-              autoComplete="tel"
-              aria-invalid={!!err("phone")}
-              aria-describedby={describedBy("phone")}
+              {...phone.inputProps}
+              aria-invalid={!!phoneErr}
+              aria-describedby={phoneErr ? "err-phone" : "hint-phone"}
               className={INPUT}
             />
           </label>
-          <FieldError id="err-phone" message={err("phone")} />
+          {/* The hint and the error share one slot: the error replaces the hint, never adds to it. */}
+          {phoneErr ? (
+            <FieldError id="err-phone" message={phoneErr} alert />
+          ) : (
+            <p id="hint-phone" className="mt-1 text-sm text-ink-soft">
+              {t.phoneHint}
+            </p>
+          )}
         </div>
 
         {/* Original "Are You Interested in..." select — her service names, original order.
