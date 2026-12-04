@@ -290,3 +290,5 @@ SEO / E-E-A-T:
 
 ---
 **Correction 2026-08-10:** the three blog posts previously attributed to `karla-recalde` (deportation-anxiety, family-separation, traumatic-assault) were written by former intern **Karla Martin** — reattributed per Nelsery. New guest-author file: `content/team/karla-martin.md` (`teamMember: false`). Karla Recalde remains on the team roster; she authored none of the live posts.
+
+**Update 2026-12-04:** Karla Recalde has left the practice. At Nelsery's request (2026-11-27) her `content/team/karla-recalde.md` and card photo were deleted, so she is off `/team`, her profile page and the sitemap; `/team/karla-recalde` now 307s to `/team` (`FORMER_STAFF` in `next.config.ts`). The `karla-recalde` examples earlier in this doc are from the research phase. Restore from git history if she returns; the redirect turns itself off once her file is back.

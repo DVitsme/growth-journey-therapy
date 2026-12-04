@@ -1,8 +1,20 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { LEGACY_REDIRECTS } from "./lib/legacy-redirects";
 import { SITE_PHASE } from "./lib/site";
 import { ONLINE_BOOKING } from "./lib/booking";
+
+// Staff who have left the practice and whose profile was deleted (their content/team/<slug>.md
+// and card photo). The old /team/<slug> address goes to the team page instead of a 404.
+// Temporary (307), so the address is free again if someone comes back; and each redirect
+// switches itself off once that person's file exists again, so it can never hide a restored
+// profile page (redirects run before routes).
+const FORMER_STAFF = [
+  "karla-recalde", // removed 2026-12-04, at Nelsery's request of 2026-11-27
+];
+const hasTeamFile = (slug: string) => existsSync(path.join(process.cwd(), "content", "team", `${slug}.md`));
 
 const nextConfig: NextConfig = {
   images: {
@@ -27,6 +39,12 @@ const nextConfig: NextConfig = {
       // Online booking soft-off (lib/booking.ts). Temporary (307) on purpose: browsers cache a
       // 301 indefinitely, which would keep sending people to /contact after booking returns.
       ...(ONLINE_BOOKING ? [] : [{ source: "/schedule-now", destination: "/contact", permanent: false }]),
+      // Former staff (FORMER_STAFF above): a deleted profile's address goes to the team page.
+      ...FORMER_STAFF.filter((slug) => !hasTeamFile(slug)).map((slug) => ({
+        source: `/team/${slug}`,
+        destination: "/team",
+        permanent: false,
+      })),
     ];
   },
 
